@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>DEADLOCK</title>
+<title>DEAD LOCK ZONE</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -30,8 +30,8 @@
     <div style="color:#ff3366;font-family:'Orbitron',monospace;font-weight:900;font-size:1rem;letter-spacing:0.12em;margin-bottom:6px">GAME OVER</div>
     <div id="hs-score-val" style="color:#00ffaa;font-family:'Orbitron',monospace;font-weight:900;font-size:2.1rem;text-shadow:0 0 24px rgba(0,255,170,0.45);margin-bottom:4px"></div>
     <div style="color:#1e1e38;font-size:0.72rem;letter-spacing:0.18em;margin-bottom:22px">FINAL SCORE</div>
-    <div style="color:#2a2a4a;font-family:'Share Tech Mono',monospace;font-size:0.75rem;letter-spacing:0.14em;margin-bottom:8px">ENTER YOUR NAME &mdash; 6 CHARS &mdash; A–Z 0–9 _</div>
-    <input id="hs-name-input" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="______" />
+    <div style="color:#2a2a4a;font-family:'Share Tech Mono',monospace;font-size:0.75rem;letter-spacing:0.14em;margin-bottom:8px">ENTER YOUR NAME &mdash; 8 CHARS &mdash; A–Z 0–9 _</div>
+    <input id="hs-name-input" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="________" />
     <button id="hs-submit-btn">SUBMIT SCORE</button>
     <button id="hs-skip-btn">SKIP</button>
     <div id="hs-status" style="min-height:18px;margin-top:8px;font-family:'Share Tech Mono',monospace;font-size:0.78rem;letter-spacing:0.1em;color:#ff3366"></div>
@@ -40,12 +40,12 @@
 
 <script>
 // ============================================================
-//  DEADLOCK — Precision Timing
+//  DEAD LOCK ZONE — Precision Timing
 //  Continuous flowing rounds. Needle never stops.
 // ============================================================
 
 // << REPLACE THIS with your deployed Cloudflare Worker URL (no trailing slash) >>
-const WORKER_URL = '';
+const WORKER_URL = 'deadlockzone-api.aransmithson.workers.dev';
 
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
@@ -104,9 +104,9 @@ let scoreSubmitted = false; // true once player submits or skips
 let nameOverlayShown = false;
 let submittedRank  = 0;    // 0 = skipped or not in leaderboard
 
-/** Sanitise a raw name string: A-Z, 0-9, underscore only, max 6, uppercase */
+/** Sanitise a raw name string: A-Z, 0-9, underscore only, max 8, uppercase */
 function sanitiseName(raw) {
-  return (raw || '').replace(/[^A-Za-z0-9_]/g, '').toUpperCase().slice(0, 6);
+  return (raw || '').replace(/[^A-Za-z0-9_]/g, '').toUpperCase().slice(0, 8);
 }
 
 async function fetchScores() {
@@ -199,13 +199,12 @@ const S={MENU:0,READY:1,ACTIVE:2,PAUSE:3,ROUND_END:4,GAME_OVER:5};
 let state=S.MENU, stateT=0;
 
 const MAX_LIVES=3;
-function CHECKS_PER_ROUND(){return Math.min(12,3+Math.floor((round-1)*0.6))}
+function CHECKS_PER_ROUND(){return Math.min(20, round)}
 
 const MODS=[
   {name:'STANDARD',desc:'Normal parameters',spdM:1,szM:1,rev:false,mov:false,shr:false,flip:false},
   {name:'ACCELERATE',desc:'Faster needle',spdM:1.5,szM:1,rev:false,mov:false,shr:false,flip:false},
   {name:'NARROW',desc:'Smaller zones',spdM:1.05,szM:0.6,rev:false,mov:false,shr:false,flip:false},
-  {name:'REVERSE',desc:'Counter-clockwise',spdM:1.15,szM:0.9,rev:true,mov:false,shr:false,flip:false},
   {name:'DRIFT',desc:'Zones are sliding',spdM:1.1,szM:0.95,rev:false,mov:true,shr:false,flip:false},
   {name:'DECAY',desc:'Zones shrink over time',spdM:1.05,szM:1.15,rev:false,mov:false,shr:true,flip:false},
   {name:'CHAOS',desc:'Direction randomly flips',spdM:1.2,szM:0.85,rev:false,mov:false,shr:false,flip:true},
@@ -500,12 +499,12 @@ function drawHUD(){
     ctx.beginPath();ctx.moveTo(lx+ls/2,ly-ls/2);ctx.lineTo(lx+ls,ly);ctx.lineTo(lx+ls/2,ly+ls/2);ctx.lineTo(lx,ly);ctx.closePath();ctx.fill();
   }
 
-  setMono(vmin(1.8));ctx.textAlign='right';ctx.fillStyle='#2a2a4a';
+  setMono(vmin(1.8));ctx.textAlign='right';ctx.fillStyle='#6a6a9a';
   ctx.fillText(`RND ${round}`,W-vmin(3),vh(2)+vmin(4));
 }
 
 function drawDial(){
-  const cx=W*0.5,cy=H*0.42,oR=vmin(27),iR=oR*0.62;
+  const cx=W*0.5,cy=H*0.42,oR=vmin(34),iR=oR*0.62;
 
   if(ringPulse>0.01){
     ctx.save();ctx.globalAlpha=ringPulse*0.4;
@@ -610,11 +609,10 @@ function drawActive(){
   drawPips(cx,cy+oR+vh(4));
 
   setMono(vmin(2));ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillStyle='#2a2a4a';ctx.fillText(`${checkNum} / ${CHECKS_PER_ROUND()}`,cx,cy+oR+vh(4)+vmin(2.5));
+  ctx.fillStyle='#6a6a9a';ctx.fillText(`${checkNum} / ${CHECKS_PER_ROUND()}`,cx,cy+oR+vh(4)+vmin(2.5));
 
   let my=cy+oR+vh(10);
   setMono(vmin(1.5));
-  if(roundMod.rev){ctx.fillStyle='#ff884444';ctx.fillText('↺ REVERSE',cx,my);my+=vh(2)}
   if(roundMod.mov){ctx.fillStyle='#ff884444';ctx.fillText('◎ DRIFT',cx,my);my+=vh(2)}
   if(roundMod.shr){ctx.fillStyle='#ff884444';ctx.fillText('▼ DECAY',cx,my);my+=vh(2)}
   if(roundMod.flip){ctx.fillStyle='#ff884444';ctx.fillText(`⚡ CHAOS ${dial.dir===1?'→':'←'}`,cx,my);my+=vh(2)}
@@ -634,11 +632,12 @@ function drawMenu(){
 
   setFont(vmin(9),'900');ctx.textAlign='center';ctx.textBaseline='top';
   ctx.shadowColor='#00ffaa';ctx.shadowBlur=vmin(5);
-  ctx.fillStyle='#00ffaa';ctx.fillText('DEADLOCK',cx,vh(18)+bob);
+  ctx.fillStyle='#00ffaa';ctx.fillText('DEAD LOCK',cx,vh(14)+bob);
+  setFont(vmin(6),'900');ctx.fillText('ZONE',cx,vh(14)+vmin(10)+bob);
   ctx.shadowBlur=0;
 
-  setMono(vmin(2.5));ctx.fillStyle='#3a3a5a';
-  ctx.fillText('PRECISION TIMING',cx,vh(18)+vmin(12)+bob);
+  setMono(vmin(2.5));ctx.fillStyle='#7a7aaa';
+  ctx.fillText('PRECISION TIMING',cx,vh(14)+vmin(17)+bob);
 
   // Demo ring
   ctx.globalAlpha=0.2;
@@ -656,7 +655,7 @@ function drawMenu(){
   if(globalScores.length>0){
     // Global leaderboard
     setMono(vmin(1.7));ctx.textAlign='center';ctx.textBaseline='top';
-    ctx.fillStyle='#14142a';
+    ctx.fillStyle='#5a5a8a';
     ctx.fillText('─── GLOBAL BEST ───',cx,vh(63));
 
     const show=Math.min(5,globalScores.length);
@@ -666,12 +665,12 @@ function drawMenu(){
       const medal=i===0?'#ffcc33':i===1?'#a0a0c0':i===2?'#c07040':'#2a2a4a';
       ctx.fillStyle=medal;
       const rank=String(i+1).padStart(2,' ');
-      const nm=(s.name||'?????').padEnd(6,' ');
+      const nm=(s.name||'????????').padEnd(8,' ');
       const sc=String(s.score).padStart(7,'0');
       ctx.fillText(`${rank}  ${nm}  ${sc}`,cx,y);
     }
   } else {
-    setMono(vmin(2));ctx.fillStyle='#3a3a5a';ctx.textAlign='center';ctx.textBaseline='top';
+    setMono(vmin(2));ctx.fillStyle='#8a8ab0';ctx.textAlign='center';ctx.textBaseline='top';
     ctx.fillText('Stop the needle in the zone',cx,vh(65));
     ctx.fillText('Closer to center = more points',cx,vh(69.5));
     ctx.fillText('Zone shifts after every tap',cx,vh(74));
@@ -692,17 +691,16 @@ function drawReady(){
 
   setFont(vmin(4),'700');ctx.textAlign='center';ctx.textBaseline='top';
   ctx.fillStyle='#ffcc33';ctx.fillText(roundMod.name,cx,vh(36));
-  setMono(vmin(2.3));ctx.fillStyle='#4a4a6a';ctx.fillText(roundMod.desc,cx,vh(42));
+  setMono(vmin(2.3));ctx.fillStyle='#8a8ab0';ctx.fillText(roundMod.desc,cx,vh(42));
 
   let my=vh(50);setMono(vmin(2));ctx.fillStyle='#ff8844';
-  if(roundMod.rev){ctx.fillText('↺ REVERSE SPIN',cx,my);my+=vh(3.5)}
   if(roundMod.mov){ctx.fillText('◎ DRIFTING ZONES',cx,my);my+=vh(3.5)}
   if(roundMod.shr){ctx.fillText('▼ SHRINKING ZONES',cx,my);my+=vh(3.5)}
   if(roundMod.flip){ctx.fillText('⚡ RANDOM FLIPS',cx,my);my+=vh(3.5)}
   if(roundMod.spdM>1.3){ctx.fillText('» HIGH SPEED',cx,my);my+=vh(3.5)}
   if(roundMod.szM<0.7){ctx.fillText('◇ NARROW ZONES',cx,my);my+=vh(3.5)}
 
-  setMono(vmin(1.8));ctx.fillStyle='#2a2a4a';ctx.fillText(`${CHECKS_PER_ROUND()} checks to clear`,cx,my+vh(2));
+  setMono(vmin(1.8));ctx.fillStyle='#6a6a9a';ctx.fillText(`${CHECKS_PER_ROUND()} checks to clear`,cx,my+vh(2));
 
   if(stateT>0.8){const p=0.3+0.7*Math.sin(time*3);setFont(vmin(3),'700');ctx.fillStyle=`rgba(0,255,170,${p})`;ctx.fillText('TAP TO START',cx,vh(83))}
 }
@@ -722,10 +720,10 @@ function drawRoundEnd(){
   ctx.fillText('ROUND CLEAR',0,0);ctx.shadowBlur=0;ctx.restore();
 
   setFont(vmin(3),'700');ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillStyle='#3a3a5a';ctx.fillText(`${roundMod.name}`,cx,vh(26));
+  ctx.fillStyle='#7a7aaa';ctx.fillText(`${roundMod.name}`,cx,vh(26));
 
   setMono(vmin(2.8));let sy=vh(36);
-  ctx.fillStyle='#8a8aa0';ctx.fillText(`Round Score   ${roundScore}`,cx,sy);sy+=vh(5);
+  ctx.fillStyle='#a0a0c0';ctx.fillText(`Round Score   ${roundScore}`,cx,sy);sy+=vh(5);
   ctx.fillStyle='#00ffaa';ctx.fillText(`Total Score   ${score}`,cx,sy);sy+=vh(5);
   ctx.fillStyle='#ffcc33';ctx.fillText(`Combo         x${combo}`,cx,sy);sy+=vh(5);
   ctx.fillStyle='#ff3366';ctx.fillText(`Lives         ${lives} / ${MAX_LIVES}`,cx,sy);sy+=vh(6);
@@ -746,14 +744,16 @@ function drawGameOver(){
 
   setFont(vmin(7),'900');ctx.textAlign='center';ctx.textBaseline='top';
   ctx.shadowColor='#ff2244';ctx.shadowBlur=vmin(3);ctx.fillStyle='#ff2244';
-  ctx.fillText('DEADLOCK',cx,vh(12));ctx.shadowBlur=0;
+  ctx.fillText('DEAD LOCK',cx,vh(10));ctx.shadowBlur=0;
+  setFont(vmin(5),'900');ctx.shadowColor='#ff2244';ctx.shadowBlur=vmin(3);ctx.fillStyle='#ff2244';
+  ctx.fillText('ZONE',cx,vh(10)+vmin(8));ctx.shadowBlur=0;
 
-  setMono(vmin(2.5));ctx.fillStyle='#3a3a5a';ctx.fillText('BREACH TERMINATED',cx,vh(12)+vmin(9));
+  setMono(vmin(2.5));ctx.fillStyle='#7a7aaa';ctx.fillText('BREACH TERMINATED',cx,vh(10)+vmin(15));
 
   setFont(vmin(10),'900');ctx.shadowColor='#00ffaa';ctx.shadowBlur=vmin(3);
   ctx.fillStyle='#00ffaa';ctx.fillText(String(score),cx,vh(30));ctx.shadowBlur=0;
 
-  setMono(vmin(2));ctx.fillStyle='#2a2a4a';ctx.fillText('FINAL SCORE',cx,vh(30)+vmin(12));
+  setMono(vmin(2));ctx.fillStyle='#6a6a9a';ctx.fillText('FINAL SCORE',cx,vh(30)+vmin(12));
 
   setMono(vmin(2.5));let sy=vh(50);
   ctx.fillStyle='#6a6a8a';ctx.fillText(`Rounds Cleared   ${round-1}`,cx,sy);sy+=vh(4);
