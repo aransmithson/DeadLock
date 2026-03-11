@@ -99,7 +99,7 @@ function sfxZoneShift(){tone(1200,.04,'sine',.03);setTimeout(()=>tone(900,.04,'s
 // ============================================================
 //  HIGHSCORES
 // ============================================================
-let globalScores   = [];   // top-10 from server (shown on menu)
+let globalScores   = [];   // top-5 from server (shown on menu & game over)
 let scoreSubmitted = false; // true once player submits or skips
 let nameOverlayShown = false;
 let submittedRank  = 0;    // 0 = skipped or not in leaderboard
@@ -697,6 +697,27 @@ function drawActive(){
 }
 
 // ============================================================
+//  SHARED LEADERBOARD RENDERER
+// ============================================================
+function drawLeaderboard(cx, startY, lineH) {
+  if (globalScores.length === 0) return;
+  setMono(vmin(1.7));ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillStyle='#5a5a8a';
+  ctx.fillText('─── GLOBAL TOP 5 ───',cx,startY);
+  const show=Math.min(5,globalScores.length);
+  for(let i=0;i<show;i++){
+    const s=globalScores[i];
+    const y=startY+lineH+i*lineH;
+    const medal=i===0?'#ffcc33':i===1?'#a0a0c0':i===2?'#c07040':'#5a5a8a';
+    ctx.fillStyle=medal;
+    const rank=String(i+1).padStart(2,' ');
+    const nm=(s.name||'????????').padEnd(8,' ');
+    const sc=String(s.score).padStart(7,'0');
+    ctx.fillText(`${rank}  ${nm}  ${sc}`,cx,y);
+  }
+}
+
+// ============================================================
 //  DRAW MENU  (with global leaderboard)
 // ============================================================
 function drawMenu(){
@@ -725,22 +746,7 @@ function drawMenu(){
   ctx.globalAlpha=1;
 
   if(globalScores.length>0){
-    // Global leaderboard
-    setMono(vmin(1.7));ctx.textAlign='center';ctx.textBaseline='top';
-    ctx.fillStyle='#5a5a8a';
-    ctx.fillText('─── GLOBAL BEST ───',cx,vh(63));
-
-    const show=Math.min(5,globalScores.length);
-    for(let i=0;i<show;i++){
-      const s=globalScores[i];
-      const y=vh(67)+i*vh(3.4);
-      const medal=i===0?'#ffcc33':i===1?'#a0a0c0':i===2?'#c07040':'#2a2a4a';
-      ctx.fillStyle=medal;
-      const rank=String(i+1).padStart(2,' ');
-      const nm=(s.name||'????????').padEnd(8,' ');
-      const sc=String(s.score).padStart(7,'0');
-      ctx.fillText(`${rank}  ${nm}  ${sc}`,cx,y);
-    }
+    drawLeaderboard(cx, vh(63), vh(3.4));
   } else {
     setMono(vmin(2));ctx.fillStyle='#8a8ab0';ctx.textAlign='center';ctx.textBaseline='top';
     ctx.fillText('Lock the needle in the target zone',cx,vh(65));
@@ -827,29 +833,34 @@ function drawGameOver(){
 
   setMono(vmin(2));ctx.fillStyle='#6a6a9a';ctx.fillText('FINAL SCORE',cx,vh(30)+vmin(12));
 
-  setMono(vmin(2.5));let sy=vh(50);
-  ctx.fillStyle='#6a6a8a';ctx.fillText(`Rounds Cleared   ${round-1}`,cx,sy);sy+=vh(4);
-  ctx.fillStyle='#ffcc33';ctx.fillText(`Perfects         ${totalPerfects}`,cx,sy);sy+=vh(4);
-  ctx.fillStyle='#ffcc33';ctx.fillText(`Greats           ${totalGreats}`,cx,sy);sy+=vh(4);
+  setMono(vmin(2.5));let sy=vh(46);
+  ctx.fillStyle='#6a6a8a';ctx.fillText(`Rounds Cleared   ${round-1}`,cx,sy);sy+=vh(3.5);
+  ctx.fillStyle='#ffcc33';ctx.fillText(`Perfects         ${totalPerfects}`,cx,sy);sy+=vh(3.5);
+  ctx.fillStyle='#ffcc33';ctx.fillText(`Greats           ${totalGreats}`,cx,sy);sy+=vh(3.5);
   ctx.fillStyle='#4dc8ff';ctx.fillText(`Best Combo       x${maxCombo}`,cx,sy);
 
   // Rank badge — appears after submission
   if(scoreSubmitted && submittedRank>0){
-    const rankProg=clamp((stateT-2.5)/0.4,0,1); // stateT resets when overlay closes? No — stateT keeps accumulating
+    const rankProg=clamp((stateT-2.5)/0.4,0,1);
     ctx.globalAlpha=clamp(rankProg,0,1);
-    setFont(vmin(4.5),'900');ctx.textAlign='center';ctx.textBaseline='top';
+    setFont(vmin(3.5),'900');ctx.textAlign='center';ctx.textBaseline='top';
     ctx.shadowColor='#ffcc33';ctx.shadowBlur=vmin(3);
     ctx.fillStyle='#ffcc33';
-    ctx.fillText(`RANK  #${submittedRank}`,cx,vh(73));
+    ctx.fillText(`RANK  #${submittedRank}`,cx,vh(62));
     ctx.shadowBlur=0;
     ctx.globalAlpha=1;
+  }
+
+  // Leaderboard on death screen
+  if(globalScores.length>0 && scoreSubmitted){
+    drawLeaderboard(cx, vh(67), vh(3));
   }
 
   // TAP TO RETURN — only after score is submitted (or no worker)
   if(stateT>1.5&&(scoreSubmitted||!WORKER_URL)){
     const p=0.3+0.7*Math.sin(time*3);
     setFont(vmin(3),'700');ctx.fillStyle=`rgba(200,200,220,${p})`;
-    ctx.fillText('TAP TO RETURN',cx,vh(83));
+    ctx.fillText('TAP TO RETURN',cx,vh(87));
   }
 }
 
